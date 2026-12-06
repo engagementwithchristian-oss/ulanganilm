@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutcracker Lab Quest — Four Realms of Instrumentasi Medik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20261206" />
+</head>
+<body class="realm-snow">
+  <!-- Background animated pixel canvas -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Main App Container -->
+  <div id="app">
+    <!-- Top Persistent Royal HUD -->
+    <header id="topHud" class="pixel-panel hud-bar hidden">
+      <div class="hud-left">
+        <div id="hudAvatar" class="hud-avatar"></div>
+        <div class="hud-player-info">
+          <div class="hud-name" id="hudPlayerName">Clara ATLM</div>
+          <div class="hud-title-badge" id="hudCostumeName">Seragam ATLM Pemula</div>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="stat-pill stat-coins" title="Koin Gula untuk belanja di Shop">
+          <span class="stat-icon">🪙</span>
+          <span id="hudCoins">0</span>
+        </div>
+        <div class="stat-pill stat-keys" title="Kunci Bintang dari penyelesaian level">
+          <span class="stat-icon">🗝️</span>
+          <span id="hudKeys">0</span>
+        </div>
+        <div class="stat-pill stat-stars" title="Total Bintang diperoleh">
+          <span class="stat-icon">⭐</span>
+          <span id="hudStars">0</span>
+        </div>
+      </div>
+      <nav class="hud-nav">
+        <button class="pixel-btn btn-gold btn-sm" data-nav="hub">🏠 Istana</button>
+        <button class="pixel-btn btn-crimson btn-sm" data-nav="worlds">⚔️ Play</button>
+        <button class="pixel-btn btn-cyan btn-sm" id="btnOpenCoopHud">🤝 Co-op</button>
+        <button class="pixel-btn btn-emerald btn-sm" data-nav="buku">📖 Buku</button>
+        <button class="pixel-btn btn-royal btn-sm" data-nav="shop">🛍️ Shop</button>
+        <button class="pixel-btn btn-dark btn-sm" id="btnToggleAudio" title="Hidup/Matikan Musik & SFX">🔊</button>
+      </nav>
+    </header>
+
+    <!-- SCREEN 1: TITLE / SPLASH -->
+    <section id="screen-title" class="screen active">
+      <div class="title-wrapper">
+        <div class="crown-emblem">👑❄️🌸🍬⚙️</div>
+        <div class="title-box pixel-panel-gold">
+          <p class="title-kicker">PETUALANGAN RPG EDUKASI 8-BIT • D4 TLM</p>
+          <h1 class="game-title">THE NUTCRACKER<br /><span class="title-accent">&amp; THE FOUR REALMS</span></h1>
+          <h2 class="game-subtitle">Kronik Instrumentasi Laboratorium Medik</h2>
+          <p class="title-desc">
+            Jelajahi 4 Alam Dongeng yang memukau namun penuh misteri: <strong>Land of Snow</strong>, <strong>Land of Sweets</strong>, <strong>Land of Flowers</strong>, dan <strong>The Fourth Realm</strong>. Taklukkan 7 Dunia Instrumen Medik, operasikan alat lab nyata tanpa merusaknya, kumpulkan Kunci Emas, dan buka misteri hingga <em>The End</em>!
+          </p>
+          <div id="titleHeroPreview" class="title-hero-stage"></div>
+          <div class="title-actions">
+            <button id="btnStartGame" class="pixel-btn btn-gold btn-lg pulse-glow">▶ MULAI PETUALANGAN</button>
+            <button id="btnOpenBukuFromTitle" class="pixel-btn btn-emerald btn-lg">📖 BUKA BUKU MATERI</button>
+          </div>
+          <p class="title-hint">🎵 Klik tombol untuk mengaktifkan suara 8-bit chiptune</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: MAIN CASTLE HUB -->
+    <section id="screen-hub" class="screen">
+      <div class="hub-grid">
+        <div class="pixel-panel hub-hero-card">
+          <div class="realm-banner" id="hubRealmBanner">ISTANA EMPAT ALAM</div>
+          <div id="hubHeroSprite" class="hub-sprite-stage"></div>
+          <h3 id="hubHeroLabel">Pahlawan ATLM Kerajaan</h3>
+          <p class="hub-quote" id="hubQuote">"Setiap tetes sampel menyimpan kebenaran, asalkan alat dikalibrasi dengan hati-hati."</p>
+          <div class="progress-summary">
+            <div class="prog-row">
+              <span>Progres 7 Dunia</span>
+              <span id="hubWorldProgress">0 / 7 Selesai</span>
+            </div>
+            <div class="pixel-bar"><div class="pixel-bar-fill fill-gold" id="hubWorldBar" style="width:0%"></div></div>
+            <div class="prog-row mt-8">
+              <span>Level Ditaklukkan</span>
+              <span id="hubLevelProgress">0 / 49 Level</span>
+            </div>
+            <div class="pixel-bar"><div class="pixel-bar-fill fill-emerald" id="hubLevelBar" style="width:0%"></div></div>
+          </div>
+          <div class="hub-mini-actions">
+            <button class="pixel-btn btn-dark btn-xs" id="btnShowEndingPreview" style="display:none">🏆 Lihat Sertifikat Tamat</button>
+            <button class="pixel-btn btn-danger btn-xs" id="btnResetProgress">🔄 Reset Progres</button>
+          </div>
+        </div>
+
+        <div class="hub-menu-cards">
+          <div class="menu-card pixel-panel card-play" data-nav="worlds">
+            <div class="card-badge">MODE UTAMA</div>
+            <div class="card-icon">⚔️</div>
+            <h3>PLAY — 7 DUNIA LAB</h3>
+            <p>Petualangan RPG, Quiz Pertarungan, Susun Prosedur, Level Materi, Simulasi Alat Interaktif, hingga Pertarungan BOS di tiap dunia!</p>
+            <span class="card-cta">Masuk Peta Dunia →</span>
+          </div>
+
+          <div class="menu-card pixel-panel card-buku" data-nav="buku">
+            <div class="card-badge">ENSIKLOPEDIA &amp; LAB</div>
+            <div class="card-icon">📖</div>
+            <h3>BUKU INSTRUMENTASI</h3>
+            <p>Seluruh materi lengkap Bab 1–10 sesuai PPT &amp; e-book, anatomi gambar interaktif, video animasi prinsip kerja, &amp; uji simulasi alat!</p>
+            <span class="card-cta">Buka Kitab Lab →</span>
+          </div>
+
+          <div class="menu-card pixel-panel card-shop" data-nav="shop">
+            <div class="card-badge">KOSTUM, POTION &amp; REKAN AI</div>
+            <div class="card-icon">🛍️</div>
+            <h3>SHOP KERAJAAN</h3>
+            <p>Tukarkan Koin Gula untuk membuka Kostum Pixel, Musik 8-Bit, Hewan Pendamping (Skill 5), Potion Pertarungan, &amp; Bala Bantuan AI!</p>
+            <span class="card-cta">Kunjungi Butik →</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: 7 WORLDS MAP -->
+    <section id="screen-worlds" class="screen">
+      <div class="section-header pixel-panel">
+        <div>
+          <h2>🗺️ PETA TUJUH DUNIA &amp; EMPAT ALAM</h2>
+          <p class="subtext">Capai target tiap level untuk membuka kunci level berikutnya hingga mengalahkan Bos Akhir!</p>
+        </div>
+        <div class="realm-legend">
+          <span class="legend-chip chip-snow">❄️ Land of Snow</span>
+          <span class="legend-chip chip-sweets">🍬 Land of Sweets</span>
+          <span class="legend-chip chip-flowers">🌸 Land of Flowers</span>
+          <span class="legend-chip chip-fourth">🦇 Fourth Realm</span>
+        </div>
+      </div>
+      <div id="worldsGrid" class="worlds-grid"></div>
+    </section>
+
+    <!-- SCREEN 4: WORLD DETAIL / LEVEL SELECT -->
+    <section id="screen-levels" class="screen">
+      <div class="level-header pixel-panel" id="worldDetailHeader">
+        <button class="pixel-btn btn-dark btn-sm" id="btnBackToWorlds">← Peta Dunia</button>
+        <div class="world-title-block">
+          <span class="realm-pill" id="worldRealmBadge">Realm</span>
+          <h2 id="worldDetailTitle">Nama Dunia</h2>
+          <p id="worldDetailDesc">Deskripsi</p>
+        </div>
+        <button class="pixel-btn btn-emerald btn-sm" id="btnQuickStudyWorld">📖 Baca Materi Dunia Ini</button>
+      </div>
+      <div id="levelsPath" class="levels-path"></div>
+    </section>
+
+    <!-- SCREEN 5: ACTIVE GAMEPLAY STAGE (Battle / Quiz / Procedure / Materi / Simulator / Boss) -->
+    <section id="screen-play" class="screen">
+      <div class="play-topbar pixel-panel">
+        <button class="pixel-btn btn-dark btn-sm" id="btnExitLevel">← Keluar Level</button>
+        <div class="play-meta">
+          <span class="play-mode-tag" id="playModeTag">RPG BATTLE</span>
+          <h3 id="playLevelTitle">Level Title</h3>
+        </div>
+        <div class="play-target-box">
+          <span>Target: <strong id="playTargetText">-</strong></span>
+          <span class="play-score-live">Skor: <strong id="playScoreText">0</strong></span>
+        </div>
+      </div>
+      <div id="playStageContainer" class="play-stage"></div>
+    </section>
+
+    <!-- SCREEN 6: BUKU ENSIKLOPEDIA & LAB INTERAKTIF -->
+    <section id="screen-buku" class="screen">
+      <div class="buku-layout">
+        <aside class="buku-sidebar pixel-panel">
+          <div class="buku-sidebar-head">
+            <h3>📚 DAFTAR BAB</h3>
+            <input type="text" id="bukuSearchInput" class="pixel-input" placeholder="Cari istilah / alat..." />
+          </div>
+          <div id="bukuChapterList" class="buku-chapter-list"></div>
+        </aside>
+        <main class="buku-main pixel-panel">
+          <div class="buku-topbar">
+            <div>
+              <span class="realm-pill" id="bukuBabBadge">BAB 1</span>
+              <h2 id="bukuBabTitle">Judul Bab</h2>
+            </div>
+            <div class="buku-tabs" id="bukuTabs">
+              <button class="pixel-btn btn-sm active" data-bukutab="materi">📄 Materi Lengkap</button>
+              <button class="pixel-btn btn-sm" data-bukutab="gambar">🖼️ Gambar &amp; Bagian</button>
+              <button class="pixel-btn btn-sm" data-bukutab="video">🎬 Video Animasi</button>
+              <button class="pixel-btn btn-sm" data-bukutab="simulasi">🧪 Tes Alat Interaktif</button>
+            </div>
+          </div>
+          <div id="bukuContentArea" class="buku-content-area"></div>
+        </main>
+      </div>
+    </section>
+
+    <!-- SCREEN 7: SHOP KOSTUMISASI -->
+    <section id="screen-shop" class="screen">
+      <div class="section-header pixel-panel">
+        <div>
+          <h2>🛍️ BUTIK KERAJAAN NUTCRACKER</h2>
+          <p class="subtext">Kostumisasi karakter &amp; musik latarmu! Kumpulkan Koin Gula &amp; Kunci Bintang dari petualangan belajar.</p>
+        </div>
+        <div class="shop-preview-mini">
+          <div id="shopHeroPreview"></div>
+          <div>
+            <div class="shop-eq-label">Kostum Aktif: <strong id="shopEqCostume">-</strong></div>
+            <div class="shop-eq-label">Audio Aktif: <strong id="shopEqAudio">-</strong></div>
+            <div class="shop-eq-label">Hewan Pet: <strong id="shopEqPet">-</strong></div>
+            <div class="shop-eq-label">Rekan AI (Solo): <strong id="shopEqComp">-</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="shop-tabs">
+        <button class="pixel-btn btn-gold active" data-shoptab="costumes">👗 Baju &amp; Kostum</button>
+        <button class="pixel-btn btn-royal" data-shoptab="audio">🎵 Suara &amp; Musik 8-Bit</button>
+        <button class="pixel-btn btn-emerald" data-shoptab="pets">🐭 Hewan Pendamping</button>
+        <button class="pixel-btn btn-crimson" data-shoptab="items">🧪 Potion &amp; Item</button>
+        <button class="pixel-btn btn-cyan" data-shoptab="companions">🛡️ Bala Bantuan AI</button>
+      </div>
+      <div id="shopGrid" class="shop-grid"></div>
+    </section>
+
+    <!-- MODAL OVERLAY (Level Complete / Game Over / Ending / Confirm) -->
+    <div id="modalOverlay" class="modal-overlay hidden">
+      <div id="modalBox" class="modal-box pixel-panel-gold"></div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <!-- Scripts (Classic defer order so it works both via file:// and HTTP) -->
+  <script src="js/audio.js?v=20261206"></script>
+  <script src="js/sprites.js?v=20261206"></script>
+  <script src="js/data-buku.js?v=20261206"></script>
+  <script src="js/data-worlds.js?v=20261206"></script>
+  <script src="js/simulators.js?v=20261206"></script>
+  <script src="js/video-player.js?v=20261206"></script>
+  <script src="js/cutscenes.js?v=20261206"></script>
+  <script src="js/vfx.js?v=20261206"></script>
+  <script src="js/game.js?v=20261206"></script>
+</body>
+</html>
